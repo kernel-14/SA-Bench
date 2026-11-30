@@ -96,6 +96,7 @@ class SAUScoreResult(BaseModel):
     model: str
     dimensions: dict[str, DimensionResult]
     overall_score: float
+    claim_micro_score: float | None = None
 
 
 class PipelineConfig(BaseModel):
