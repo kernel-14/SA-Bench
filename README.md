@@ -64,6 +64,17 @@ sau-score \
 
 Use `--dim D1`, `--dim D2`, `--dim D3`, or `--dim D4` to score one diagnostic dimension. Use `--no-llm-judge` for deterministic evidence-based scoring without an LLM judge.
 
+### Reading the paper-level scores
+
+Each report includes two aggregates over the requested dimensions:
+
+| Field | Weighting |
+| --- | --- |
+| `overall_score` | Each nonempty dimension has equal weight. First average its claims and round to four decimal places, then average the dimension scores. This is the existing scorer output used for comparisons with the published tables. |
+| `claim_micro_score` | Each scored SAU has equal weight. Average the individual claim scores and round the result to four decimal places. |
+
+For example, a D1 score of 1 from one claim and a D2 score of 0 from three claims yield `overall_score = 0.5` and `claim_micro_score = 0.25`. A single-dimension run yields the same value for both. Older score files may omit `claim_micro_score`; to recover it, average all stored `dimensions.*.claims[].score` values. The micro-average is undefined when no claims were scored.
+
 ## Results
 
 We evaluate 12 generator configurations: four models paired with BasicAgent, PaperCoder, and OpenHands across all 30 papers, for 360 paper-level evaluations.
@@ -74,7 +85,7 @@ We evaluate 12 generator configurations: four models paired with BasicAgent, Pap
 | PaperCoder | **0.301** | 0.241 | 0.256 | 0.198 |
 | OpenHands | 0.277 | 0.282 | 0.243 | 0.082 |
 
-The strongest configuration, Claude Sonnet with PaperCoder, reaches 0.301 mean SAU score; the overall mean is 0.221. Model choice produces a 2.35x range in performance, compared with a 1.15x range across scaffolds. D3 experimental protocols remain the central bottleneck, with a 0.7% full-mark rate. Among 7,034 zero-scored claims, implementation mismatch accounts for 40.8% and stubs or placeholders account for 16.2%, showing that scientific reproduction requires explicit verification of paper specifications throughout generation.
+The strongest configuration, Claude Sonnet with PaperCoder, reaches a mean paper-level SAS of 0.301; the mean across configurations is 0.221. Model choice produces a 2.35x range in performance, compared with a 1.15x range across scaffolds. D3 experimental protocols remain the central bottleneck, with a 0.7% full-mark rate. Among 7,034 zero-scored claims, implementation mismatch accounts for 40.8% and stubs or placeholders account for 16.2%, showing that scientific reproduction requires explicit verification of paper specifications throughout generation.
 
 | Dimension | SAUs | Mean score | Full-mark rate | Zero rate |
 | --- | ---: | ---: | ---: | ---: |
